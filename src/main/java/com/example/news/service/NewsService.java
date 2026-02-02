@@ -6,11 +6,14 @@ import com.example.news.entity.News;
 import com.example.news.repository.CategoryRepository;
 import com.example.news.repository.NewsRepository;
 import com.example.news.repository.UserRepository;
+import com.example.news.security.CustomUserDetails;
 import com.example.news.specification.NewsSpecification;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -23,10 +26,14 @@ public class NewsService {
 
     public News create(NewsRequestDto dto) {
 
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        CustomUserDetails userDetails =
+                (CustomUserDetails) auth.getPrincipal();
+
         News news = new News();
         news.setTitle(dto.getTitle());
         news.setContent(dto.getContent());
-        news.setAuthor(userRepo.findById(dto.getAuthorId()).orElseThrow());
+        news.setAuthor(userDetails.getUser());
         news.setCategory(categoryRepo.findById(dto.getCategoryId()).orElseThrow());
 
         return newsRepo.save(news);

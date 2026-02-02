@@ -8,4 +8,7 @@ public class UserRequestDto {
 
     @NotBlank
     private String username;
+
+    @NotBlank
+    private String password;
 }

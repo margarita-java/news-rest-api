@@ -10,6 +10,4 @@ public class CommentRequestDto {
     @NotBlank
     private String text;
 
-    @NotNull
-    private Long authorId;
 }

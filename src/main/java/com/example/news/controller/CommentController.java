@@ -6,8 +6,7 @@ import com.example.news.mapper.CommentMapper;
 import com.example.news.service.CommentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,15 +20,16 @@ public class CommentController {
     private final CommentMapper mapper;
 
     @PostMapping
-    public ResponseEntity<CommentResponseDto> create(
+    @PreAuthorize("hasAnyRole('USER','MODERATOR','ADMIN')")
+    public CommentResponseDto create(
             @PathVariable Long newsId,
             @Valid @RequestBody CommentRequestDto dto) {
 
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(mapper.toDto(service.create(newsId, dto)));
+        return mapper.toDto(service.create(newsId, dto));
     }
 
     @GetMapping
+    @PreAuthorize("hasAnyRole('USER','MODERATOR','ADMIN')")
     public List<CommentResponseDto> findAll(@PathVariable Long newsId) {
         return service.findByNews(newsId).stream()
                 .map(mapper::toDto)
@@ -37,6 +37,7 @@ public class CommentController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAnyRole('USER','MODERATOR','ADMIN')")
     public CommentResponseDto update(
             @PathVariable Long id,
             @Valid @RequestBody CommentRequestDto dto) {
@@ -45,6 +46,7 @@ public class CommentController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('USER','MODERATOR','ADMIN')")
     public void delete(@PathVariable Long id) {
         service.delete(id);
     }

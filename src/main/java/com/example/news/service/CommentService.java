@@ -6,7 +6,10 @@ import com.example.news.entity.Comment;
 import com.example.news.repository.CommentRepository;
 import com.example.news.repository.NewsRepository;
 import com.example.news.repository.UserRepository;
+import com.example.news.security.CustomUserDetails;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,12 +24,18 @@ public class CommentService {
 
     public Comment create(Long newsId, CommentRequestDto dto) {
 
-        Comment c = new Comment();
-        c.setText(dto.getText());
-        c.setAuthor(userRepo.findById(dto.getAuthorId()).orElseThrow());
-        c.setNews(newsRepo.findById(newsId).orElseThrow());
+        Authentication auth =
+                SecurityContextHolder.getContext().getAuthentication();
 
-        return repo.save(c);
+        CustomUserDetails userDetails =
+                (CustomUserDetails) auth.getPrincipal();
+
+        Comment comment = new Comment();
+        comment.setText(dto.getText());
+        comment.setAuthor(userDetails.getUser());
+        comment.setNews(newsRepo.findById(newsId).orElseThrow());
+
+        return repo.save(comment);
     }
 
     public List<Comment> findByNews(Long newsId) {

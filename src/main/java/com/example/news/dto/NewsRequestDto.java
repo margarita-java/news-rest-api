@@ -14,8 +14,5 @@ public class NewsRequestDto {
     private String content;
 
     @NotNull
-    private Long authorId;
-
-    @NotNull
     private Long categoryId;
 }
